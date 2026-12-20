@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Secrets & local runtime state (NEVER commit!)
+backend/.env
+backend/.env.*
+!backend/.env.example
+*.env
+!*.env.example
+backend/data/
+*.dpapi
+*.pid
+*.log
+audit.jsonl
+activity_history.json
+backend/benchmark-results/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Archives
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
