@@ -1,12 +1,20 @@
 import asyncio
 from typing import Any
 import numpy as np
-import sounddevice as sd
+try:
+    import sounddevice as sd
+except (ImportError, OSError) as _sd_err:  # Headless Linux / missing PortAudio
+    sd = None
+    _SD_IMPORT_ERROR = str(_sd_err)
+else:
+    _SD_IMPORT_ERROR = ""
 from app.config import settings
 
 
 def list_input_devices() -> dict[str, Any]:
-    """Enumerate actual audio input (microphone) devices reported by Windows."""
+    """Enumerate actual audio input (microphone) devices reported by the OS."""
+    if sd is None:
+        return {"ok": False, "default_index": None, "devices": [], "error": f"Audio backend unavailable: {_SD_IMPORT_ERROR}"}
     try:
         devices = sd.query_devices()
         default_in = None
@@ -56,6 +64,8 @@ class AudioCapture:
             self.loop.call_soon_threadsafe(self._offer, block)
 
     async def start(self) -> None:
+        if sd is None:
+            raise RuntimeError(f"Microphone capture unavailable: {_SD_IMPORT_ERROR}")
         self.loop = asyncio.get_running_loop()
         blocksize = int(settings.audio_sample_rate * settings.audio_block_ms / 1000)
         self.stream = sd.InputStream(

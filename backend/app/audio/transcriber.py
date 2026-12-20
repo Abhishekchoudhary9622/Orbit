@@ -3,7 +3,10 @@ import re
 import time
 from typing import Awaitable, Callable
 import numpy as np
-from faster_whisper import WhisperModel
+try:
+    from faster_whisper import WhisperModel
+except (ImportError, OSError):
+    WhisperModel = None
 from app.config import settings
 from app.core.state import RuntimeState
 from app.audio.tts import LocalTTS
@@ -75,6 +78,8 @@ class LocalTranscriber:
         self.model: WhisperModel | None = None
 
     def _transcribe_sync(self, audio: np.ndarray) -> str:
+        if WhisperModel is None:
+            raise RuntimeError("Faster-Whisper is unavailable on this host.")
         if self.model is None:
             self.model = WhisperModel(
                 settings.whisper_model,

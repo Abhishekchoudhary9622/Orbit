@@ -3,13 +3,18 @@ import base64
 import io
 import time
 from PIL import Image, ImageChops, ImageStat
-import mss
+try:
+    import mss
+except (ImportError, OSError):
+    mss = None
 from app.automation.windows_desktop import get_active_window_info
 from app.config import settings
 from app.core.state import FrameSnapshot, RuntimeState
 
 
 def _capture() -> Image.Image:
+    if mss is None:
+        raise RuntimeError("MSS screen capture library is unavailable on this host.")
     with mss.mss() as capture:
         monitors = capture.monitors
         index = settings.screen_monitor
