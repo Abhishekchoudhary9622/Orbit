@@ -7,7 +7,7 @@ import statistics
 import time
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -202,18 +202,10 @@ app.add_middleware(
     ],
     allow_origin_regex=r"^https://orbit[a-z0-9-]*\.vercel\.app$",
     allow_credentials=False,
+    allow_private_network=True,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-
-
-@app.middleware("http")
-async def _private_network_cors_header(request: Request, call_next):
-    response = await call_next(request)
-    # Allow Chromium/Brave on https://*.vercel.app to reach local http://127.0.0.1:8765.
-    if request.headers.get("access-control-request-private-network") == "true":
-        response.headers["Access-Control-Allow-Private-Network"] = "true"
-    return response
 
 
 # ── Pydantic models ──────────────────────────────────────────────────────────
