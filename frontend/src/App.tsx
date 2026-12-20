@@ -35,7 +35,13 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 const VALID_SECTION_IDS = new Set<SectionId>(NAV_ITEMS.map(item => item.id))
-const API = window.location.port === '5173' ? 'http://127.0.0.1:8765' : window.location.origin
+const ENV_API = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, '')
+const IS_HOSTED = window.location.hostname.endsWith('.vercel.app') || window.location.hostname.endsWith('.onrender.com')
+const API = ENV_API
+  ? ENV_API
+  : window.location.port === '5173' || window.location.hostname.endsWith('.vercel.app')
+    ? 'http://127.0.0.1:8765'
+    : window.location.origin
 const WS_URL = `${API.replace(/^http/, 'ws')}/ws`
 
 function getInitialSection(): SectionId {
@@ -586,8 +592,10 @@ function App() {
             <div className="notice error-notice" role="status" aria-live="polite">
               <AlertTriangle size={16} />
               <div style={{ flex: 1 }}>
-                <b>{reconnectCount > 1 ? 'Reconnecting to ORBIT backend…' : 'Backend unavailable.'}</b>{' '}
-                Checking <code>127.0.0.1:8765/health</code>{reconnectCount > 1 ? ` (attempt ${reconnectCount})` : ''}. Launch ORBIT via its Desktop shortcut if it stays offline.
+                <b>{IS_HOSTED && !ENV_API ? 'Local Windows agent not detected.' : reconnectCount > 1 ? 'Reconnecting to ORBIT backend…' : 'Backend unavailable.'}</b>{' '}
+                {IS_HOSTED && !ENV_API
+                  ? <>This hosted UI connects to your local Windows ORBIT backend at <code>127.0.0.1:8765</code> (launch via <b>ORBIT.lnk</b>), or set <code>VITE_API_URL</code> on Vercel to your Render URL.</>
+                  : <>Checking <code>{API}/health</code>{reconnectCount > 1 ? ` (attempt ${reconnectCount})` : ''}. Launch ORBIT via its Desktop shortcut if it stays offline.</>}
               </div>
               <button type="button" className="mini-toggle" onClick={loadStatus}>Retry now</button>
             </div>
